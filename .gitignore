@@ -1,0 +1,15 @@
+# Secrets: never commit your real password file
+.env
+
+# Python cache and build files
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
