@@ -1,0 +1,36 @@
+
+services:
+
+  # MySQL database server
+  mysql:
+    image: mysql:8.0                 # Official MySQL 8.0 image from Docker Hub
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-root}   # Read from .env; defaults to "root" for local practice
+      MYSQL_DATABASE: devops         # Database is created automatically on first start
+    ports:
+      - "3306:3306"                  # Optional: lets tools like MySQL Workbench reach it on localhost.
+                                     # Remove this line if you already run MySQL on port 3306.
+    volumes:
+      - mysql-data:/var/lib/mysql    # Keeps the data when the container stops
+    healthcheck:
+      # Check that MySQL accepts connections, not just that the container started
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Python app: connects to MySQL, prints status, and exits
+  app:
+    build: .                         # Build the image from the Dockerfile in this folder
+    depends_on:
+      mysql:
+        condition: service_healthy   # Wait until MySQL is ready, or the app connects too early and fails
+    environment:
+      MYSQL_HOST: mysql              # "mysql" is the service name, used as the hostname inside Compose
+      MYSQL_PORT: 3306
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-root}
+      MYSQL_DATABASE: devops
+
+volumes:
+  mysql-data:                        # Named volume for MySQL data
